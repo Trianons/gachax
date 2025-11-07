@@ -120,10 +120,10 @@ const GachaponMachine = ({ isConnected, selectedToken, onTokenChange, onPull }) 
                   </SelectContent>
                 </Select>
 
-                <div className="mt-4 p-3 bg-purple-50 rounded-xl">
+                <div className="mt-4 p-3 rounded-xl" style={{background: '#28B2C0/10'}}>
                   <div className="flex justify-between text-sm">
-                    <span className="text-purple-600 font-medium">Custo:</span>
-                    <span className="text-purple-900 font-bold">1 {selectedToken}</span>
+                    <span className="font-medium" style={{color: '#28B2C0'}}>Custo:</span>
+                    <span className="font-bold" style={{color: '#4A4949'}}>1 {selectedToken}</span>
                   </div>
                 </div>
               </div>
@@ -131,7 +131,8 @@ const GachaponMachine = ({ isConnected, selectedToken, onTokenChange, onPull }) 
               <Button
                 onClick={handlePull}
                 disabled={!isConnected || isSpinning}
-                className="w-full h-14 text-lg font-bold pill-button bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white shadow-lg"
+                className="w-full h-14 text-lg font-bold pill-button text-white shadow-lg"
+                style={{background: isConnected && !isSpinning ? 'linear-gradient(to right, #28B2C0, #01A891)' : undefined}}
                 data-testid="pull-gacha-button"
               >
                 {isSpinning ? (
