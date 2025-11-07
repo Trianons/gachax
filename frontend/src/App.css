@@ -113,7 +113,7 @@ body {
   transform: translateX(-50%);
   width: 30px;
   height: 30px;
-  background: #ef4444;
+  background: #FF0101;
   border-radius: 50%;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
