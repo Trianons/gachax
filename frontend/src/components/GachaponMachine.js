@@ -49,12 +49,12 @@ const GachaponMachine = ({ isConnected, selectedToken, onTokenChange, onPull }) 
         <div className="glass-card rounded-3xl p-8 md:p-12">
           <div className="text-center mb-8">
             <h2 
-              className="text-4xl md:text-5xl font-black mb-3 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 bg-clip-text text-transparent"
+              className="text-4xl md:text-5xl font-black mb-3 bg-gradient-to-r from-[#28B2C0] via-[#01A891] to-[#D6B74A] bg-clip-text text-transparent"
               style={{fontFamily: 'Space Grotesk, sans-serif'}}
             >
               Máquina Gachapon
             </h2>
-            <p className="text-purple-600 font-medium">Puxe e descubra seu NFT único!</p>
+            <p className="font-medium" style={{color: '#4A4949'}}>Puxe e descubra seu NFT único!</p>
           </div>
 
           <div className="flex flex-col items-center space-y-8">
