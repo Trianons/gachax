@@ -22,13 +22,13 @@ const NFTRevealModal = ({ nft, onClose }) => {
 
   const getRarityColor = (rarityTier) => {
     const colors = {
-      1: "#94A3B8",
-      2: "#60A5FA",
-      3: "#A78BFA",
-      4: "#F59E0B",
-      5: "#EF4444"
+      1: "#4A4949",
+      2: "#28B2C0",
+      3: "#01A891",
+      4: "#D6B74A",
+      5: "#FF0101"
     };
-    return colors[rarityTier] || "#94A3B8";
+    return colors[rarityTier] || "#4A4949";
   };
 
   return (
