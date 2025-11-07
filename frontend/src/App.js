@@ -126,17 +126,17 @@ const Home = () => {
       <Toaster position="top-right" richColors />
       
       {/* Header */}
-      <header className="backdrop-blur-sm bg-white/30 border-b border-purple-200/50 sticky top-0 z-50">
+      <header className="backdrop-blur-sm bg-white/30 border-b border-[#28B2C0]/30 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex justify-between items-center">
             <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-amber-500 via-purple-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-yellow-400/20 to-transparent animate-pulse" />
+              <div className="w-12 h-12 bg-gradient-to-br from-[#D6B74A] via-[#28B2C0] to-[#01A891] rounded-xl flex items-center justify-center shadow-lg relative overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-br from-[#D6B74A]/20 to-transparent animate-pulse" />
                 <span className="text-2xl relative z-10">💎</span>
               </div>
               <div>
-                <h1 className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-amber-600 via-purple-600 to-pink-600 bg-clip-text text-transparent" style={{fontFamily: 'Space Grotesk, sans-serif'}}>GachaX</h1>
-                <p className="text-xs text-purple-600 font-medium">Colecionável e Utilitário</p>
+                <h1 className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-[#28B2C0] via-[#01A891] to-[#D6B74A] bg-clip-text text-transparent" style={{fontFamily: 'Space Grotesk, sans-serif'}}>GachaX</h1>
+                <p className="text-xs font-medium" style={{color: '#4A4949'}}>Colecionável e Utilitário</p>
               </div>
             </div>
             
