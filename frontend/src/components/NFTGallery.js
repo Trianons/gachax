@@ -171,7 +171,7 @@ const NFTGallery = ({ nfts, rarityTiers }) => {
                       {(nft.probability * 100).toFixed(0)}%
                     </span>
                   </div>
-                  <div className="mt-2 h-2 bg-purple-100 rounded-full overflow-hidden">
+                  <div className="mt-2 h-2 rounded-full overflow-hidden" style={{background: '#28B2C0/20'}}>
                     <div
                       className="h-full rounded-full transition-all duration-500"
                       style={{
