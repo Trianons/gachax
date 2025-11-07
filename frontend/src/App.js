@@ -122,7 +122,7 @@ const Home = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
+    <div className="min-h-screen bg-gradient-to-br from-[#28B2C0]/10 via-[#01A891]/10 to-[#D6B74A]/10">
       <Toaster position="top-right" richColors />
       
       {/* Header */}
