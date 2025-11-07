@@ -64,7 +64,16 @@ const GachaponMachine = ({ isConnected, selectedToken, onTokenChange, onPull }) 
                 {/* Sphere */}
                 <div className={`gachapon-sphere ${isSpinning ? 'animate-spin-gacha' : ''}`}>
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="text-6xl" role="img" aria-label="gift">🎁</span>
+                    <div className="relative flex items-center justify-center">
+                      <div className="absolute w-20 h-20 bg-gradient-to-br from-[#D6B74A] to-[#B89639] rounded-lg transform rotate-45 opacity-80" 
+                           style={{boxShadow: '0 0 30px rgba(214, 183, 74, 0.6)'}} />
+                      <div className="absolute w-16 h-2 bg-[#4A4949] rounded-full" style={{top: '35%'}} />
+                      <span className="text-5xl relative z-10" role="img" aria-label="treasure">💎</span>
+                      <div className="absolute -top-2 -right-2 w-4 h-4 bg-[#D6B74A] rounded-full animate-pulse" 
+                           style={{boxShadow: '0 0 10px rgba(214, 183, 74, 0.8)'}} />
+                      <div className="absolute -bottom-1 -left-2 w-3 h-3 bg-[#28B2C0] rounded-full animate-pulse" 
+                           style={{animationDelay: '0.3s', boxShadow: '0 0 8px rgba(40, 178, 192, 0.8)'}} />
+                    </div>
                   </div>
                   {isSpinning && (
                     <div className="absolute inset-0 flex items-center justify-center">
