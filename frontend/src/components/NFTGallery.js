@@ -19,12 +19,12 @@ const NFTGallery = ({ nfts, rarityTiers }) => {
       {/* Title & Filters */}
       <div className="text-center space-y-4">
         <h2 
-          className="text-4xl md:text-5xl font-black bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent"
+          className="text-4xl md:text-5xl font-black bg-gradient-to-r from-[#28B2C0] to-[#01A891] bg-clip-text text-transparent"
           style={{fontFamily: 'Space Grotesk, sans-serif'}}
         >
           NFTs Disponíveis
         </h2>
-        <p className="text-purple-600 font-medium">Descubra todos os NFTs que você pode obter</p>
+        <p className="font-medium" style={{color: '#4A4949'}}>Descubra todos os NFTs que você pode obter</p>
       </div>
 
       {/* Rarity Filters */}
