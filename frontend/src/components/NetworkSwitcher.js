@@ -7,9 +7,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const NETWORKS = {
-  480: { name: "World Chain", color: "#10B981" },
-  4801: { name: "World Chain Sepolia", color: "#F59E0B" },
-  1: { name: "Ethereum", color: "#627EEA" },
+  480: { name: "World Chain", color: "#01A891" },
+  4801: { name: "World Chain Sepolia", color: "#D6B74A" },
+  1: { name: "Ethereum", color: "#28B2C0" },
 };
 
 const NetworkSwitcher = ({ chainId, onSwitch }) => {
