@@ -147,7 +147,7 @@ def calculate_rarity_from_random(random_value: int) -> int:
 
 @api_router.get("/")
 async def root():
-    return {"message": "Gachapon NFT API - World Chain", "version": "1.0.0"}
+    return {"message": "GachaX API - Colecionável e Utilitário", "version": "1.0.0"}
 
 @api_router.get("/rarity-tiers", response_model=List[RarityTier])
 async def get_rarity_tiers():
