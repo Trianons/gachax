@@ -230,8 +230,12 @@ const Home = () => {
       {/* Footer */}
       <footer className="bg-white/30 backdrop-blur-sm border-t border-[#28B2C0]/30 mt-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center" style={{color: '#4A4949'}}>
-          <div className="flex items-center justify-center space-x-2 mb-2">
-            <span className="text-xl">💎</span>
+          <div className="flex items-center justify-center space-x-3 mb-2">
+            <img 
+              src="https://customer-assets.emergentagent.com/job_gachapon-nft/artifacts/fn5h8rbe_ChatGPT%20Image%207%20de%20nov.%20de%202025%2C%2018_58_20.png" 
+              alt="GachaX Logo"
+              className="w-10 h-10 object-contain drop-shadow-lg"
+            />
             <p className="text-lg font-bold bg-gradient-to-r from-[#28B2C0] via-[#01A891] to-[#D6B74A] bg-clip-text text-transparent">GachaX</p>
           </div>
           <p className="text-sm">Powered by World Chain & Chainlink VRF</p>
