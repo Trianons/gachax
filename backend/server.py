@@ -79,11 +79,11 @@ class TokenInfo(BaseModel):
 
 # Rarity system configuration
 RARITY_TIERS = [
-    {"tier": 1, "name": "Básico", "probability": 0.50, "color": "#94A3B8", "description": "NFTs comuns com características básicas"},
-    {"tier": 2, "name": "Essencial", "probability": 0.30, "color": "#60A5FA", "description": "NFTs essenciais com características aprimoradas"},
-    {"tier": 3, "name": "Raro", "probability": 0.15, "color": "#A78BFA", "description": "NFTs raros com características especiais"},
-    {"tier": 4, "name": "Épico", "probability": 0.04, "color": "#F59E0B", "description": "NFTs épicos com características poderosas"},
-    {"tier": 5, "name": "Lendário", "probability": 0.01, "color": "#EF4444", "description": "NFTs lendários extremamente raros"}
+    {"tier": 1, "name": "Básico", "probability": 0.50, "color": "#4A4949", "description": "NFTs comuns com características básicas"},
+    {"tier": 2, "name": "Essencial", "probability": 0.30, "color": "#28B2C0", "description": "NFTs essenciais com características aprimoradas"},
+    {"tier": 3, "name": "Raro", "probability": 0.15, "color": "#01A891", "description": "NFTs raros com características especiais"},
+    {"tier": 4, "name": "Épico", "probability": 0.04, "color": "#D6B74A", "description": "NFTs épicos com características poderosas"},
+    {"tier": 5, "name": "Lendário", "probability": 0.01, "color": "#FF0101", "description": "NFTs lendários extremamente raros"}
 ]
 
 # Mock NFT collection
