@@ -130,9 +130,13 @@ const Home = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex justify-between items-center">
             <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-[#D6B74A] via-[#28B2C0] to-[#01A891] rounded-xl flex items-center justify-center shadow-lg relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-[#D6B74A]/20 to-transparent animate-pulse" />
-                <span className="text-2xl relative z-10">💎</span>
+              <div className="w-14 h-14 relative flex items-center justify-center">
+                <img 
+                  src="https://customer-assets.emergentagent.com/job_gachapon-nft/artifacts/fn5h8rbe_ChatGPT%20Image%207%20de%20nov.%20de%202025%2C%2018_58_20.png" 
+                  alt="GachaX Logo"
+                  className="w-full h-full object-contain drop-shadow-lg"
+                  style={{filter: 'drop-shadow(0 4px 12px rgba(40, 178, 192, 0.3))'}}
+                />
               </div>
               <div>
                 <h1 className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-[#28B2C0] via-[#01A891] to-[#D6B74A] bg-clip-text text-transparent" style={{fontFamily: 'Space Grotesk, sans-serif'}}>GachaX</h1>
