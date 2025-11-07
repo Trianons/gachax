@@ -35,7 +35,7 @@ const NFTRevealModal = ({ nft, onClose }) => {
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl p-0 overflow-hidden" data-testid="nft-reveal-modal">
         {/* Animated Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-600 via-pink-600 to-blue-600 opacity-10 animate-glow-pulse" />
+        <div className="absolute inset-0 opacity-10 animate-glow-pulse" style={{background: 'linear-gradient(to bottom right, #28B2C0, #01A891, #D6B74A)'}} />
         
         <div className="relative z-10 p-8">
           <DialogHeader className="mb-6">
