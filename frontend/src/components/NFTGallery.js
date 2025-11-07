@@ -48,10 +48,11 @@ const NFTGallery = ({ nfts, rarityTiers }) => {
             className={`pill-button px-6 py-2 text-sm font-bold ${
               selectedRarity === tier.name
                 ? "text-white"
-                : "bg-white/80 text-purple-600 hover:bg-white"
+                : "bg-white/80 hover:bg-white"
             }`}
             style={{
-              background: selectedRarity === tier.name ? tier.color : undefined
+              background: selectedRarity === tier.name ? tier.color : undefined,
+              color: selectedRarity !== tier.name ? '#4A4949' : undefined
             }}
             data-testid={`filter-${tier.name.toLowerCase()}`}
           >
