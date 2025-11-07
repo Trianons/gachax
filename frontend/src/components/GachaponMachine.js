@@ -106,8 +106,8 @@ const GachaponMachine = ({ isConnected, selectedToken, onTokenChange, onPull }) 
 
             {/* Controls */}
             <div className="w-full max-w-md space-y-4">
-              <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 border border-purple-200/50 shadow-lg">
-                <label className="block text-sm font-bold text-purple-900 mb-3">
+              <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 border border-[#28B2C0]/30 shadow-lg">
+                <label className="block text-sm font-bold mb-3" style={{color: '#4A4949'}}>
                   Selecione o Token
                 </label>
                 <Select value={selectedToken} onValueChange={onTokenChange}>
