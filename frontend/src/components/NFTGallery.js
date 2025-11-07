@@ -128,20 +128,20 @@ const NFTGallery = ({ nfts, rarityTiers }) => {
               {/* NFT Info */}
               <div className="p-6 bg-white space-y-4">
                 <div>
-                  <h3 className="text-xl font-black text-purple-900" style={{fontFamily: 'Space Grotesk, sans-serif'}}>
+                  <h3 className="text-xl font-black" style={{fontFamily: 'Space Grotesk, sans-serif', color: '#4A4949'}}>
                     {nft.name}
                   </h3>
-                  <p className="text-sm text-purple-600 mt-1">{nft.description}</p>
+                  <p className="text-sm mt-1" style={{color: '#28B2C0'}}>{nft.description}</p>
                 </div>
 
                 {/* Features */}
                 <div>
-                  <h4 className="text-xs font-bold text-purple-900 mb-2 uppercase tracking-wide">Features</h4>
+                  <h4 className="text-xs font-bold mb-2 uppercase tracking-wide" style={{color: '#4A4949'}}>Features</h4>
                   <div className="space-y-1">
                     {nft.features.map((feature, i) => (
                       <div key={i} className="flex items-start space-x-2 text-xs">
-                        <span className="text-purple-400">✦</span>
-                        <span className="text-purple-700">{feature}</span>
+                        <span style={{color: '#28B2C0'}}>✦</span>
+                        <span style={{color: '#4A4949'}}>{feature}</span>
                       </div>
                     ))}
                   </div>
@@ -149,21 +149,21 @@ const NFTGallery = ({ nfts, rarityTiers }) => {
 
                 {/* Benefits */}
                 <div>
-                  <h4 className="text-xs font-bold text-purple-900 mb-2 uppercase tracking-wide">Benefícios</h4>
+                  <h4 className="text-xs font-bold mb-2 uppercase tracking-wide" style={{color: '#4A4949'}}>Benefícios</h4>
                   <div className="space-y-1">
                     {nft.benefits.map((benefit, i) => (
                       <div key={i} className="flex items-start space-x-2 text-xs">
-                        <span className="text-green-400">✓</span>
-                        <span className="text-purple-700">{benefit}</span>
+                        <span style={{color: '#01A891'}}>✓</span>
+                        <span style={{color: '#4A4949'}}>{benefit}</span>
                       </div>
                     ))}
                   </div>
                 </div>
 
                 {/* Probability */}
-                <div className="pt-3 border-t border-purple-100">
+                <div className="pt-3 border-t" style={{borderColor: '#28B2C0/20'}}>
                   <div className="flex justify-between items-center">
-                    <span className="text-xs text-purple-600 font-medium">Probabilidade</span>
+                    <span className="text-xs font-medium" style={{color: '#4A4949'}}>Probabilidade</span>
                     <span 
                       className="text-sm font-bold"
                       style={{ color: getRarityColor(nft.rarity_tier) }}
