@@ -189,7 +189,7 @@ const NFTGallery = ({ nfts, rarityTiers }) => {
 
       {filteredNFTs.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-purple-600 text-lg">Nenhum NFT encontrado com este filtro.</p>
+          <p className="text-lg" style={{color: '#4A4949'}}>Nenhum NFT encontrado com este filtro.</p>
         </div>
       )}
     </section>
