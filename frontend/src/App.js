@@ -224,6 +224,10 @@ const Home = () => {
       {/* Footer */}
       <footer className="bg-white/30 backdrop-blur-sm border-t border-purple-200/50 mt-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-purple-600">
+          <div className="flex items-center justify-center space-x-2 mb-2">
+            <span className="text-xl">💎</span>
+            <p className="text-lg font-bold bg-gradient-to-r from-amber-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">GachaX</p>
+          </div>
           <p className="text-sm">Powered by World Chain & Chainlink VRF</p>
           <p className="text-xs mt-2 opacity-75">Mock Mode - Ready for Production Integration</p>
         </div>
