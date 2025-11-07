@@ -180,7 +180,7 @@ const Home = () => {
               href="https://faucets.chain.link/worldchain-testnet"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center space-x-3 p-4 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-xl text-white hover:shadow-lg transition-all duration-300 hover:scale-105"
+              className="flex items-center space-x-3 p-4 bg-gradient-to-r from-[#28B2C0] to-[#01A891] rounded-xl text-white hover:shadow-lg transition-all duration-300 hover:scale-105"
               data-testid="chainlink-faucet-link"
             >
               <span className="text-2xl">💧</span>
@@ -194,7 +194,8 @@ const Home = () => {
               href="https://www.alchemy.com/faucets/world-chain-sepolia"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center space-x-3 p-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl text-white hover:shadow-lg transition-all duration-300 hover:scale-105"
+              className="flex items-center space-x-3 p-4 rounded-xl text-white hover:shadow-lg transition-all duration-300 hover:scale-105"
+              style={{background: 'linear-gradient(to right, #D6B74A, #28B2C0)'}}
               data-testid="alchemy-faucet-link"
             >
               <span className="text-2xl">⚡</span>
@@ -208,7 +209,8 @@ const Home = () => {
               href="https://bridge.worldchain.org"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center space-x-3 p-4 bg-gradient-to-r from-orange-500 to-red-500 rounded-xl text-white hover:shadow-lg transition-all duration-300 hover:scale-105"
+              className="flex items-center space-x-3 p-4 rounded-xl text-white hover:shadow-lg transition-all duration-300 hover:scale-105"
+              style={{background: '#FF0101'}}
               data-testid="bridge-link"
             >
               <span className="text-2xl">🌉</span>
