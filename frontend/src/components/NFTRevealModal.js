@@ -73,34 +73,34 @@ const NFTRevealModal = ({ nft, onClose }) => {
             {showDetails && (
               <div className="space-y-4 animate-reveal-slide" data-testid="nft-details">
                 <div className="text-center">
-                  <h3 className="text-2xl font-black text-purple-900" style={{fontFamily: 'Space Grotesk, sans-serif'}}>
+                  <h3 className="text-2xl font-black" style={{fontFamily: 'Space Grotesk, sans-serif', color: '#4A4949'}}>
                     {nft.name}
                   </h3>
-                  <p className="text-purple-600 mt-2">{nft.description}</p>
+                  <p className="mt-2" style={{color: '#28B2C0'}}>{nft.description}</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   {/* Features */}
-                  <div className="bg-purple-50 rounded-xl p-4">
-                    <h4 className="text-xs font-bold text-purple-900 mb-3 uppercase tracking-wide">Features</h4>
+                  <div className="rounded-xl p-4" style={{background: '#28B2C0/10'}}>
+                    <h4 className="text-xs font-bold mb-3 uppercase tracking-wide" style={{color: '#4A4949'}}>Features</h4>
                     <div className="space-y-2">
                       {nft.features.map((feature, i) => (
                         <div key={i} className="flex items-start space-x-2 text-xs">
-                          <span className="text-purple-400">✦</span>
-                          <span className="text-purple-700">{feature}</span>
+                          <span style={{color: '#28B2C0'}}>✦</span>
+                          <span style={{color: '#4A4949'}}>{feature}</span>
                         </div>
                       ))}
                     </div>
                   </div>
 
                   {/* Benefits */}
-                  <div className="bg-green-50 rounded-xl p-4">
-                    <h4 className="text-xs font-bold text-green-900 mb-3 uppercase tracking-wide">Benefícios</h4>
+                  <div className="rounded-xl p-4" style={{background: '#01A891/10'}}>
+                    <h4 className="text-xs font-bold mb-3 uppercase tracking-wide" style={{color: '#4A4949'}}>Benefícios</h4>
                     <div className="space-y-2">
                       {nft.benefits.map((benefit, i) => (
                         <div key={i} className="flex items-start space-x-2 text-xs">
-                          <span className="text-green-400">✓</span>
-                          <span className="text-green-700">{benefit}</span>
+                          <span style={{color: '#01A891'}}>✓</span>
+                          <span style={{color: '#4A4949'}}>{benefit}</span>
                         </div>
                       ))}
                     </div>
@@ -110,7 +110,7 @@ const NFTRevealModal = ({ nft, onClose }) => {
                 {/* Probability */}
                 <div className="bg-white/50 rounded-xl p-4">
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-purple-600 font-medium">Probabilidade de obter</span>
+                    <span className="text-sm font-medium" style={{color: '#4A4949'}}>Probabilidade de obter</span>
                     <span 
                       className="text-lg font-bold"
                       style={{ color: getRarityColor(nft.rarity_tier) }}
