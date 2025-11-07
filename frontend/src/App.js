@@ -130,12 +130,13 @@ const Home = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex justify-between items-center">
             <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg">
-                <span className="text-2xl">🎰</span>
+              <div className="w-12 h-12 bg-gradient-to-br from-amber-500 via-purple-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg relative overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-br from-yellow-400/20 to-transparent animate-pulse" />
+                <span className="text-2xl relative z-10">💎</span>
               </div>
               <div>
-                <h1 className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent" style={{fontFamily: 'Space Grotesk, sans-serif'}}>GachaPon NFT</h1>
-                <p className="text-xs text-purple-600 font-medium">World Chain Edition</p>
+                <h1 className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-amber-600 via-purple-600 to-pink-600 bg-clip-text text-transparent" style={{fontFamily: 'Space Grotesk, sans-serif'}}>GachaX</h1>
+                <p className="text-xs text-purple-600 font-medium">Colecionável e Utilitário</p>
               </div>
             </div>
             
