@@ -86,8 +86,8 @@ const GachaponMachine = ({ isConnected, selectedToken, onTokenChange, onPull }) 
                 {/* Base */}
                 <div className="gachapon-base mt-4">
                   <div className="absolute left-1/2 top-8 transform -translate-x-1/2 text-white text-center">
-                    <p className="text-2xl font-black" style={{fontFamily: 'Space Grotesk, sans-serif'}}>GACHAPON</p>
-                    <p className="text-xs opacity-75 mt-1">World Chain Edition</p>
+                    <p className="text-2xl font-black" style={{fontFamily: 'Space Grotesk, sans-serif'}}>GachaX</p>
+                    <p className="text-xs opacity-75 mt-1">Tesouros NFT</p>
                   </div>
                   
                   {/* Lever */}
