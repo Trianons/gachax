@@ -173,8 +173,8 @@ const Home = () => {
         />
 
         {/* Faucets & Resources */}
-        <section className="bg-white/50 backdrop-blur-sm rounded-3xl p-8 border border-purple-200/50 shadow-xl">
-          <h3 className="text-2xl font-bold text-purple-900 mb-6" style={{fontFamily: 'Space Grotesk, sans-serif'}}>Recursos & Faucets</h3>
+        <section className="bg-white/50 backdrop-blur-sm rounded-3xl p-8 border border-[#28B2C0]/30 shadow-xl">
+          <h3 className="text-2xl font-bold mb-6" style={{fontFamily: 'Space Grotesk, sans-serif', color: '#4A4949'}}>Recursos & Faucets</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <a
               href="https://faucets.chain.link/worldchain-testnet"
