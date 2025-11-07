@@ -1,0 +1,168 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { toast } from "sonner";
+import NFTRevealModal from "./NFTRevealModal";
+
+const GachaponMachine = ({ isConnected, selectedToken, onTokenChange, onPull }) => {
+  const [isSpinning, setIsSpinning] = useState(false);
+  const [revealedNFT, setRevealedNFT] = useState(null);
+  const [showReveal, setShowReveal] = useState(false);
+
+  const handlePull = async () => {
+    if (!isConnected) {
+      toast.error("Conecte sua carteira primeiro!");
+      return;
+    }
+
+    setIsSpinning(true);
+    
+    try {
+      // Simulate spinning animation
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // Pull from gacha
+      const result = await onPull(selectedToken);
+      
+      // Show result
+      setRevealedNFT(result.nft_item);
+      setShowReveal(true);
+      
+      toast.success("NFT obtido com sucesso!");
+    } catch (error) {
+      console.error("Error pulling gacha:", error);
+      toast.error("Erro ao puxar Gachapon");
+    } finally {
+      setIsSpinning(false);
+    }
+  };
+
+  return (
+    <>
+      <section className="relative">
+        <div className="glass-card rounded-3xl p-8 md:p-12">
+          <div className="text-center mb-8">
+            <h2 
+              className="text-4xl md:text-5xl font-black mb-3 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 bg-clip-text text-transparent"
+              style={{fontFamily: 'Space Grotesk, sans-serif'}}
+            >
+              Máquina Gachapon
+            </h2>
+            <p className="text-purple-600 font-medium">Puxe e descubra seu NFT único!</p>
+          </div>
+
+          <div className="flex flex-col items-center space-y-8">
+            {/* Gachapon Machine */}
+            <div className="gachapon-machine" data-testid="gachapon-machine">
+              <div className="flex flex-col items-center">
+                {/* Sphere */}
+                <div className={`gachapon-sphere ${isSpinning ? 'animate-spin-gacha' : ''}`}>
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span className="text-6xl" role="img" aria-label="gift">🎁</span>
+                  </div>
+                  {isSpinning && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      {[...Array(12)].map((_, i) => (
+                        <div
+                          key={i}
+                          className="particle"
+                          style={{
+                            left: `${50 + 40 * Math.cos(i * 30 * Math.PI / 180)}%`,
+                            top: `${50 + 40 * Math.sin(i * 30 * Math.PI / 180)}%`,
+                            animationDelay: `${i * 0.1}s`
+                          }}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Base */}
+                <div className="gachapon-base mt-4">
+                  <div className="absolute left-1/2 top-8 transform -translate-x-1/2 text-white text-center">
+                    <p className="text-2xl font-black" style={{fontFamily: 'Space Grotesk, sans-serif'}}>GACHAPON</p>
+                    <p className="text-xs opacity-75 mt-1">World Chain Edition</p>
+                  </div>
+                  
+                  {/* Lever */}
+                  <div 
+                    className={`gachapon-lever ${isSpinning ? 'animate-shake' : ''}`}
+                    onClick={handlePull}
+                    data-testid="gacha-lever"
+                  >
+                    <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white text-xs font-bold rotate-90">
+                      PULL
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Controls */}
+            <div className="w-full max-w-md space-y-4">
+              <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 border border-purple-200/50 shadow-lg">
+                <label className="block text-sm font-bold text-purple-900 mb-3">
+                  Selecione o Token
+                </label>
+                <Select value={selectedToken} onValueChange={onTokenChange}>
+                  <SelectTrigger className="w-full" data-testid="token-selector">
+                    <SelectValue placeholder="Escolha um token" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="WLD" data-testid="token-wld">🌍 WLD - Worldcoin</SelectItem>
+                    <SelectItem value="MCW" data-testid="token-mcw">💎 MCW Token</SelectItem>
+                  </SelectContent>
+                </Select>
+
+                <div className="mt-4 p-3 bg-purple-50 rounded-xl">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-purple-600 font-medium">Custo:</span>
+                    <span className="text-purple-900 font-bold">1 {selectedToken}</span>
+                  </div>
+                </div>
+              </div>
+
+              <Button
+                onClick={handlePull}
+                disabled={!isConnected || isSpinning}
+                className="w-full h-14 text-lg font-bold pill-button bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white shadow-lg"
+                data-testid="pull-gacha-button"
+              >
+                {isSpinning ? (
+                  <>
+                    <span className="animate-spin mr-2">🎰</span>
+                    Girando...
+                  </>
+                ) : (
+                  <>
+                    <span className="mr-2">🎲</span>
+                    {isConnected ? "Puxar Gachapon" : "Conecte sua Carteira"}
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* NFT Reveal Modal */}
+      {showReveal && revealedNFT && (
+        <NFTRevealModal
+          nft={revealedNFT}
+          onClose={() => {
+            setShowReveal(false);
+            setRevealedNFT(null);
+          }}
+        />
+      )}
+    </>
+  );
+};
+
+export default GachaponMachine;

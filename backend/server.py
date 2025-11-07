@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,10 +6,10 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
-
+import random
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -25,46 +25,250 @@ app = FastAPI()
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
-
 # Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+class RarityTier(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    tier: int
+    name: str
+    probability: float
+    color: str
+    description: str
+
+class NFTItem(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
+    name: str
+    description: str
+    rarity_tier: int
+    rarity_name: str
+    image_url: str
+    features: List[str]
+    benefits: List[str]
+    probability: float
+    blockchain: str = "World Chain"
+
+class GachaPullRequest(BaseModel):
+    wallet_address: str
+    token_type: str  # "WLD" or "MCW"
+    amount: int = 1  # Number of pulls
+
+class GachaPullResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    wallet_address: str
+    nft_item: NFTItem
+    transaction_hash: str
+    random_seed: int
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class NetworkInfo(BaseModel):
+    chain_id: int
+    name: str
+    rpc_url: str
+    currency_symbol: str
+    block_explorer: str
 
-# Add your routes to the router instead of directly to app
+class TokenInfo(BaseModel):
+    symbol: str
+    name: str
+    address: str
+    decimals: int
+
+# Rarity system configuration
+RARITY_TIERS = [
+    {"tier": 1, "name": "Básico", "probability": 0.50, "color": "#94A3B8", "description": "NFTs comuns com características básicas"},
+    {"tier": 2, "name": "Essencial", "probability": 0.30, "color": "#60A5FA", "description": "NFTs essenciais com características aprimoradas"},
+    {"tier": 3, "name": "Raro", "probability": 0.15, "color": "#A78BFA", "description": "NFTs raros com características especiais"},
+    {"tier": 4, "name": "Épico", "probability": 0.04, "color": "#F59E0B", "description": "NFTs épicos com características poderosas"},
+    {"tier": 5, "name": "Lendário", "probability": 0.01, "color": "#EF4444", "description": "NFTs lendários extremamente raros"}
+]
+
+# Mock NFT collection
+NFT_COLLECTION = [
+    {
+        "name": "Cosmic Sphere",
+        "description": "Uma esfera cósmica pulsante",
+        "rarity_tier": 1,
+        "image_url": "https://images.unsplash.com/photo-1614732414444-096e5f1122d5?w=400",
+        "features": ["Efeito de brilho suave", "Partículas flutuantes"],
+        "benefits": ["Acesso básico à comunidade", "Wallpaper exclusivo"]
+    },
+    {
+        "name": "Crystal Guardian",
+        "description": "Um guardião cristalino protetor",
+        "rarity_tier": 2,
+        "image_url": "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=400",
+        "features": ["Animação de proteção", "Efeitos de cristal"],
+        "benefits": ["Desconto em eventos", "Badge exclusivo", "Acesso prioritário"]
+    },
+    {
+        "name": "Phoenix Rising",
+        "description": "Uma fênix renascendo das cinzas",
+        "rarity_tier": 3,
+        "image_url": "https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=400",
+        "features": ["Animação de fogo", "Efeito de renascimento", "Partículas douradas"],
+        "benefits": ["NFT staking rewards", "Acesso a eventos VIP", "Airdrop garantido"]
+    },
+    {
+        "name": "Dragon Emperor",
+        "description": "O imperador dragão supremo",
+        "rarity_tier": 4,
+        "image_url": "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400",
+        "features": ["Animação 3D complexa", "Aura imperial", "Efeitos de raios"],
+        "benefits": ["Staking rewards 2x", "Governança DAO", "Acesso antecipado", "NFT evolution"]
+    },
+    {
+        "name": "Celestial Deity",
+        "description": "Uma divindade celestial transcendente",
+        "rarity_tier": 5,
+        "image_url": "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=400",
+        "features": ["Animação celestial única", "Efeito de galáxia", "Partículas cósmicas infinitas", "Aura transcendente"],
+        "benefits": ["Staking rewards 5x", "Fundador DAO", "Whitelist perpétua", "Revenue sharing", "NFT evolution ilimitada"]
+    }
+]
+
+def calculate_rarity_from_random(random_value: int) -> int:
+    """Calcula a raridade baseado em um valor aleatório usando Chainlink VRF mock"""
+    normalized = (random_value % 100) + 1
+    
+    if normalized <= 50:
+        return 1  # Básico
+    elif normalized <= 80:  # 50 + 30
+        return 2  # Essencial
+    elif normalized <= 95:  # 80 + 15
+        return 3  # Raro
+    elif normalized <= 99:  # 95 + 4
+        return 4  # Épico
+    else:
+        return 5  # Lendário
+
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Gachapon NFT API - World Chain", "version": "1.0.0"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+@api_router.get("/rarity-tiers", response_model=List[RarityTier])
+async def get_rarity_tiers():
+    """Retorna todos os níveis de raridade disponíveis"""
+    return [RarityTier(**tier) for tier in RARITY_TIERS]
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.get("/nfts/available", response_model=List[NFTItem])
+async def get_available_nfts():
+    """Retorna todos os NFTs disponíveis com suas probabilidades"""
+    nfts = []
+    for nft_data in NFT_COLLECTION:
+        rarity_tier = next((tier for tier in RARITY_TIERS if tier["tier"] == nft_data["rarity_tier"]), None)
+        if rarity_tier:
+            nft = NFTItem(
+                **nft_data,
+                rarity_name=rarity_tier["name"],
+                probability=rarity_tier["probability"]
+            )
+            nfts.append(nft)
+    return nfts
+
+@api_router.post("/gacha/pull", response_model=GachaPullResponse)
+async def pull_gacha(request: GachaPullRequest):
+    """Simula a compra e abertura de um Gachapon (Mock com Chainlink VRF)"""
+    try:
+        # Mock: Simular geração de número aleatório (Chainlink VRF)
+        # Em produção, isso seria substituído pela integração real com Chainlink VRF
+        random_seed = random.randint(1, 1000000)
+        
+        # Calcular raridade baseado no número aleatório
+        rarity_tier = calculate_rarity_from_random(random_seed)
+        
+        # Selecionar NFT da coleção baseado na raridade
+        available_nfts = [nft for nft in NFT_COLLECTION if nft["rarity_tier"] == rarity_tier]
+        if not available_nfts:
+            available_nfts = [NFT_COLLECTION[0]]  # Fallback
+        
+        selected_nft = random.choice(available_nfts)
+        rarity_info = next((tier for tier in RARITY_TIERS if tier["tier"] == rarity_tier), RARITY_TIERS[0])
+        
+        # Criar NFT item
+        nft_item = NFTItem(
+            **selected_nft,
+            rarity_name=rarity_info["name"],
+            probability=rarity_info["probability"]
+        )
+        
+        # Mock: Simular transação na blockchain
+        mock_tx_hash = f"0x{uuid.uuid4().hex[:64]}"
+        
+        # Salvar no banco de dados
+        pull_record = {
+            "id": str(uuid.uuid4()),
+            "wallet_address": request.wallet_address,
+            "nft_item": nft_item.model_dump(),
+            "transaction_hash": mock_tx_hash,
+            "random_seed": random_seed,
+            "token_type": request.token_type,
+            "timestamp": datetime.now(timezone.utc).isoformat()
+        }
+        
+        await db.gacha_pulls.insert_one(pull_record)
+        
+        return GachaPullResponse(
+            id=pull_record["id"],
+            wallet_address=request.wallet_address,
+            nft_item=nft_item,
+            transaction_hash=mock_tx_hash,
+            random_seed=random_seed
+        )
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+    except Exception as e:
+        logging.error(f"Error in gacha pull: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/network/info", response_model=NetworkInfo)
+async def get_network_info():
+    """Retorna informações da rede World Chain"""
+    return NetworkInfo(
+        chain_id=480,
+        name="World Chain",
+        rpc_url="https://worldchain-mainnet.g.alchemy.com/public",
+        currency_symbol="WLD",
+        block_explorer="https://worldscan.org"
+    )
+
+@api_router.get("/tokens", response_model=List[TokenInfo])
+async def get_tokens():
+    """Retorna informações dos tokens aceitos"""
+    return [
+        TokenInfo(
+            symbol="WLD",
+            name="Worldcoin",
+            address="0xdc6ff44d5d932cbd77b52e5612ba0529dc6226f1",
+            decimals=18
+        ),
+        TokenInfo(
+            symbol="MCW",
+            name="MCW Token",
+            address="0x326C977E6efc84E512bB9C30f76E30c160eD06FB",
+            decimals=18
+        )
+    ]
+
+@api_router.get("/faucets")
+async def get_faucets():
+    """Retorna links para faucets de tokens"""
+    return {
+        "world_chain_testnet": "https://faucets.chain.link/worldchain-testnet",
+        "world_chain_alchemy": "https://www.alchemy.com/faucets/world-chain-sepolia",
+        "bridge": "https://bridge.worldchain.org"
+    }
+
+@api_router.get("/user/history/{wallet_address}")
+async def get_user_history(wallet_address: str):
+    """Retorna histórico de pulls de um usuário"""
+    history = await db.gacha_pulls.find(
+        {"wallet_address": wallet_address},
+        {"_id": 0}
+    ).sort("timestamp", -1).to_list(100)
+    return history
 
 # Include the router in the main app
 app.include_router(api_router)
