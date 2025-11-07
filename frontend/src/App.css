@@ -65,9 +65,9 @@ body {
 .gachapon-base {
   width: 320px;
   height: 180px;
-  background: linear-gradient(180deg, #f87171 0%, #ef4444 100%);
+  background: linear-gradient(180deg, #FF0101 0%, #D6004D 100%);
   border-radius: 0 0 40px 40px;
-  box-shadow: 0 10px 40px rgba(239, 68, 68, 0.3);
+  box-shadow: 0 10px 40px rgba(255, 1, 1, 0.3);
   position: relative;
 }
 
