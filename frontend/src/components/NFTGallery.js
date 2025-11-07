@@ -33,9 +33,10 @@ const NFTGallery = ({ nfts, rarityTiers }) => {
           onClick={() => setSelectedRarity("all")}
           className={`pill-button px-6 py-2 text-sm font-bold ${
             selectedRarity === "all"
-              ? "bg-gradient-to-r from-purple-500 to-pink-500 text-white"
-              : "bg-white/80 text-purple-600 hover:bg-white"
+              ? "text-white"
+              : "bg-white/80 hover:bg-white"
           }`}
+          style={selectedRarity === "all" ? {background: 'linear-gradient(to right, #28B2C0, #01A891)'} : {color: '#4A4949'}}
           data-testid="filter-all"
         >
           Todos
