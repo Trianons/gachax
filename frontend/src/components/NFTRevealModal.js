@@ -118,13 +118,14 @@ const NFTRevealModal = ({ nft, onClose }) => {
                       {(nft.probability * 100).toFixed(2)}%
                     </span>
                   </div>
-                  <p className="text-xs text-purple-500 mt-2">Você teve sorte! 🍀</p>
+                  <p className="text-xs mt-2" style={{color: '#01A891'}}>Você teve sorte! 🍀</p>
                 </div>
 
                 {/* Close Button */}
                 <Button
                   onClick={onClose}
-                  className="w-full h-12 text-lg font-bold pill-button bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
+                  className="w-full h-12 text-lg font-bold pill-button text-white"
+                  style={{background: 'linear-gradient(to right, #28B2C0, #01A891)'}}
                   data-testid="close-reveal-button"
                 >
                   Incrível! 🎉
