@@ -20,7 +20,8 @@ const NetworkSwitcher = ({ chainId, onSwitch }) => {
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
-          className="pill-button border-2 border-purple-300 bg-white/80 backdrop-blur-sm hover:bg-white font-bold"
+          className="pill-button border-2 bg-white/80 backdrop-blur-sm hover:bg-white font-bold"
+          style={{borderColor: '#28B2C0'}}
           data-testid="network-switcher"
         >
           <div className="flex items-center space-x-2">
@@ -28,8 +29,8 @@ const NetworkSwitcher = ({ chainId, onSwitch }) => {
               className="w-3 h-3 rounded-full"
               style={{ background: currentNetwork.color }}
             />
-            <span className="hidden sm:inline text-purple-900">{currentNetwork.name}</span>
-            <span className="sm:hidden text-purple-900">🌐</span>
+            <span className="hidden sm:inline" style={{color: '#4A4949'}}>{currentNetwork.name}</span>
+            <span className="sm:hidden" style={{color: '#4A4949'}}>🌐</span>
           </div>
         </Button>
       </DropdownMenuTrigger>
