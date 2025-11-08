@@ -22,6 +22,7 @@ const Home = () => {
   const [loading, setLoading] = useState(true);
   const [selectedToken, setSelectedToken] = useState("WLD");
   const [chainId, setChainId] = useState(null);
+  const [nftRefreshTrigger, setNftRefreshTrigger] = useState(0);
 
   useEffect(() => {
     fetchData();
