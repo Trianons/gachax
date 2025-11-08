@@ -170,7 +170,21 @@ const Home = () => {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
-        {/* Gachapon Machine Section */}
+        {/* MCW Payment Flow Section */}
+        <MCWPaymentFlow
+          isConnected={isConnected}
+          walletAddress={walletAddress}
+          onNFTMinted={handleNFTMinted}
+        />
+
+        {/* My NFT Collection Section */}
+        <MyNFTCollection
+          walletAddress={walletAddress}
+          isConnected={isConnected}
+          refreshTrigger={nftRefreshTrigger}
+        />
+
+        {/* Gachapon Machine Section (Old Mock Version) */}
         <GachaponMachine
           isConnected={isConnected}
           selectedToken={selectedToken}
