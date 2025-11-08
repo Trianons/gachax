@@ -10,129 +10,147 @@ const API = `${BACKEND_URL}/api`;
 
 const MCWPaymentFlow = ({ onNFTMinted, onWalletAddressChange }) => {
 
-  const [mcwBalance, setMcwBalance] = useState(null);
-  const [paymentStatus, setPaymentStatus] = useState('idle'); // idle, sending, verifying, minting, success, error
-  const [txHash, setTxHash] = useState(null);
+const MCWPaymentFlow = ({ onNFTMinted, onWalletAddressChange }) => {
+  const [config, setConfig] = useState(null);
+  const [configLoading, setConfigLoading] = useState(true);
+  const [walletAddress, setWalletAddress] = useState('');
+  const [txHash, setTxHash] = useState('');
+  const [paymentStatus, setPaymentStatus] = useState('idle'); // idle, verifying, minting, success, error
   const [mintedNFT, setMintedNFT] = useState(null);
-  const [loadingBalance, setLoadingBalance] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
-  // Carregar saldo MCW
+  // Carregar configuração do backend
   useEffect(() => {
-    if (isConnected && walletAddress && config) {
-      loadBalance();
-    }
-  }, [isConnected, walletAddress, config]);
-
-  const loadBalance = async () => {
-    if (!walletAddress) return;
+    const loadConfig = async () => {
+      try {
+        const response = await axios.get(`${API}/payment/config`);
+        setConfig(response.data);
+      } catch (err) {
+        console.error('Error loading config:', err);
+        toast.error('Erro ao carregar configurações');
+      } finally {
+        setConfigLoading(false);
+      }
+    };
     
-    setLoadingBalance(true);
-    try {
-      const balance = await getMCWBalance(walletAddress);
-      setMcwBalance(parseFloat(balance));
-    } catch (err) {
-      console.error('Error loading balance:', err);
-    } finally {
-      setLoadingBalance(false);
+    loadConfig();
+  }, []);
+
+  // Notificar App.js sobre mudança de endereço
+  useEffect(() => {
+    if (onWalletAddressChange && walletAddress) {
+      onWalletAddressChange(walletAddress);
     }
+  }, [walletAddress, onWalletAddressChange]);
+
+  const copyToClipboard = (text, label) => {
+    navigator.clipboard.writeText(text);
+    toast.success(`${label} copiado!`);
   };
 
-  const handlePayAndMint = async () => {
-    if (!isConnected) {
-      toast.error('Por favor, conecte sua carteira primeiro');
+  const handleClaimNFT = async () => {
+    // Validações
+    if (!walletAddress || !txHash) {
+      toast.error('Por favor, preencha todos os campos');
+      return;
+    }
+
+    if (!walletAddress.match(/^0x[a-fA-F0-9]{40}$/)) {
+      toast.error('Endereço de carteira inválido');
+      return;
+    }
+
+    if (!txHash.match(/^0x[a-fA-F0-9]{64}$/)) {
+      toast.error('Hash de transação inválido');
       return;
     }
 
     try {
-      // 1. Enviar pagamento MCW
-      setPaymentStatus('sending');
-      toast.info('Enviando 5.000 MCW...');
-      
-      const paymentResult = await sendMCWPayment(5000);
-      setTxHash(paymentResult.txHash);
-      
-      toast.success('Pagamento enviado! Aguardando confirmação...');
-      
-      // 2. Verificar pagamento
       setPaymentStatus('verifying');
-      await new Promise(resolve => setTimeout(resolve, 2000)); // Pequeno delay
+      setErrorMessage('');
+      toast.info('🔍 Verificando pagamento na blockchain...');
       
-      const verificationResult = await verifyPayment(paymentResult.txHash, walletAddress);
+      // Verificar pagamento
+      const verifyResponse = await axios.post(`${API}/payment/verify`, {
+        tx_hash: txHash,
+        wallet_address: walletAddress
+      });
       
-      if (!verificationResult.valid) {
-        throw new Error(verificationResult.error || 'Pagamento não verificado');
+      if (!verifyResponse.data.valid) {
+        throw new Error(verifyResponse.data.error || 'Pagamento não verificado');
       }
       
-      toast.success('Pagamento verificado! ✅');
+      toast.success('✅ Pagamento verificado!');
       
-      // 3. Mintar NFT
+      // Mintar NFT
       setPaymentStatus('minting');
       toast.info('🎁 Criando seu NFT...');
       
-      const mintResult = await mintNFT(walletAddress, paymentResult.txHash);
-      setMintedNFT(mintResult);
+      const mintResponse = await axios.post(`${API}/nft/mint`, {
+        wallet_address: walletAddress,
+        payment_tx_hash: txHash
+      });
       
-      // 4. Sucesso!
+      setMintedNFT(mintResponse.data);
       setPaymentStatus('success');
       
-      if (mintResult.mode === 'MOCK') {
+      if (mintResponse.data.mode === 'MOCK') {
         toast.success(
-          `🎉 NFT Criado (MOCK)! ${mintResult.nft_item.name} - ${mintResult.nft_item.rarity_name}`,
+          `🎉 NFT Criado (MOCK)! ${mintResponse.data.nft_item.name} - ${mintResponse.data.nft_item.rarity_name}`,
           { duration: 5000 }
         );
       } else {
         toast.success(
-          `🎉 NFT Enviado para sua carteira! Token #${mintResult.token_id}`,
+          `🎉 NFT Enviado para sua carteira! Token #${mintResponse.data.token_id}`,
           { duration: 5000 }
         );
       }
       
-      // Atualizar saldo
-      await loadBalance();
-      
       // Notificar componente pai
       if (onNFTMinted) {
-        onNFTMinted(mintResult);
+        onNFTMinted(mintResponse.data);
       }
       
-      // Resetar após 3 segundos
+      // Limpar campos após sucesso
       setTimeout(() => {
+        setTxHash('');
         setPaymentStatus('idle');
-        setTxHash(null);
       }, 3000);
       
     } catch (err) {
-      console.error('Error in payment flow:', err);
+      console.error('Error claiming NFT:', err);
       setPaymentStatus('error');
       
-      let errorMessage = 'Erro no processo de pagamento';
+      let errorMsg = 'Erro ao processar solicitação';
       
-      if (err.code === 'ACTION_REJECTED' || err.code === 4001) {
-        errorMessage = 'Transação cancelada pelo usuário';
+      if (err.response?.data?.detail) {
+        errorMsg = err.response.data.detail;
       } else if (err.message) {
-        errorMessage = err.message;
+        errorMsg = err.message;
       }
       
-      toast.error(errorMessage);
+      setErrorMessage(errorMsg);
+      toast.error(errorMsg);
       
       // Resetar após erro
       setTimeout(() => {
         setPaymentStatus('idle');
-      }, 3000);
+      }, 5000);
     }
   };
 
   if (configLoading) {
     return (
-      <div className="text-center py-8">
-        <Loader2 className="w-8 h-8 animate-spin mx-auto text-[#28B2C0]" />
-        <p className="mt-2 text-sm text-gray-600">Carregando configurações...</p>
+      <div className="bg-white/50 backdrop-blur-sm rounded-3xl p-8 border border-[#28B2C0]/30 shadow-xl">
+        <div className="text-center py-8">
+          <Loader2 className="w-8 h-8 animate-spin mx-auto text-[#28B2C0]" />
+          <p className="mt-2 text-sm text-gray-600">Carregando configurações...</p>
+        </div>
       </div>
     );
   }
 
-  const hasEnoughMCW = mcwBalance && mcwBalance >= 5000;
-  const isProcessing = ['sending', 'verifying', 'minting'].includes(paymentStatus);
+  const isProcessing = ['verifying', 'minting'].includes(paymentStatus);
 
   return (
     <div className="bg-gradient-to-br from-[#28B2C0]/10 to-[#01A891]/10 rounded-3xl p-8 border-2 border-[#28B2C0]/30 shadow-2xl">
@@ -150,37 +168,83 @@ const MCWPaymentFlow = ({ onNFTMinted, onWalletAddressChange }) => {
         </div>
       </div>
 
-      {/* Saldo MCW */}
-      {isConnected && (
-        <div className="bg-white/80 rounded-xl p-4 mb-6 border border-[#28B2C0]/20">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <Coins className="w-5 h-5 text-[#D6B74A]" />
-              <span className="font-semibold text-gray-700">Seu Saldo MCW:</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              {loadingBalance ? (
-                <Loader2 className="w-4 h-4 animate-spin text-gray-400" />
-              ) : (
-                <>
-                  <span className="text-2xl font-bold" style={{ color: hasEnoughMCW ? '#01A891' : '#FF0101' }}>
-                    {mcwBalance !== null ? mcwBalance.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : '---'}
-                  </span>
-                  <span className="text-sm text-gray-500">MCW</span>
-                </>
-              )}
-            </div>
+      {/* Instruções */}
+      <div className="mb-6 p-4 bg-blue-50 rounded-xl border border-blue-200">
+        <h4 className="font-bold text-blue-900 mb-2">📱 Como Comprar:</h4>
+        <ol className="text-sm text-blue-800 space-y-1 list-decimal list-inside">
+          <li>Obtenha MCW através do <strong>World App</strong> ou <strong>Uniswap</strong></li>
+          <li>Envie <strong>5.000 MCW</strong> para o endereço abaixo usando sua carteira UNO</li>
+          <li>Copie o hash da transação</li>
+          <li>Cole aqui e reivindique seu NFT!</li>
+        </ol>
+      </div>
+
+      {/* Endereço de Pagamento */}
+      {config && (
+        <div className="mb-6 p-4 bg-white/80 rounded-xl border border-[#28B2C0]/20">
+          <div className="flex items-center justify-between mb-2">
+            <span className="font-semibold text-gray-700">💰 Envie 5.000 MCW para:</span>
           </div>
-          
-          {mcwBalance !== null && !hasEnoughMCW && (
-            <div className="mt-3 p-3 bg-red-50 rounded-lg border border-red-200">
-              <p className="text-sm text-red-600">
-                ⚠️ Saldo insuficiente. Você precisa de 5.000 MCW (faltam {(5000 - mcwBalance).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} MCW)
-              </p>
-            </div>
-          )}
+          <div className="flex items-center space-x-2">
+            <code className="flex-1 p-3 bg-gray-100 rounded-lg text-sm font-mono break-all">
+              {config.payment_recipient}
+            </code>
+            <Button
+              onClick={() => copyToClipboard(config.payment_recipient, 'Endereço')}
+              variant="outline"
+              size="sm"
+              className="shrink-0"
+            >
+              <Copy className="w-4 h-4" />
+            </Button>
+          </div>
+          <div className="mt-3 flex items-center space-x-2">
+            <a
+              href={`https://app.uniswap.org/swap?chain=worldchain&outputCurrency=${config.mcw_token_address}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 flex items-center justify-center space-x-2 p-2 bg-pink-500 hover:bg-pink-600 text-white rounded-lg transition-colors text-sm font-semibold"
+            >
+              <span>🦄 Comprar MCW na Uniswap</span>
+              <ExternalLink className="w-4 h-4" />
+            </a>
+          </div>
         </div>
       )}
+
+      {/* Formulário */}
+      <div className="space-y-4 mb-6">
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+            Seu Endereço de Carteira (World Chain)
+          </label>
+          <Input
+            type="text"
+            placeholder="0x..."
+            value={walletAddress}
+            onChange={(e) => setWalletAddress(e.target.value)}
+            className="w-full"
+            disabled={isProcessing || paymentStatus === 'success'}
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+            Hash da Transação (TX Hash)
+          </label>
+          <Input
+            type="text"
+            placeholder="0x..."
+            value={txHash}
+            onChange={(e) => setTxHash(e.target.value)}
+            className="w-full"
+            disabled={isProcessing || paymentStatus === 'success'}
+          />
+          <p className="text-xs text-gray-500 mt-1">
+            Cole o hash da transação após enviar os 5.000 MCW
+          </p>
+        </div>
+      </div>
 
       {/* Status do Processo */}
       {isProcessing && (
@@ -189,15 +253,12 @@ const MCWPaymentFlow = ({ onNFTMinted, onWalletAddressChange }) => {
             <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
             <div className="flex-1">
               <p className="font-semibold text-blue-900">
-                {paymentStatus === 'sending' && '📤 Enviando pagamento...'}
-                {paymentStatus === 'verifying' && '🔍 Verificando pagamento...'}
+                {paymentStatus === 'verifying' && '🔍 Verificando pagamento na blockchain...'}
                 {paymentStatus === 'minting' && '🎁 Criando seu NFT...'}
               </p>
-              {txHash && (
-                <p className="text-xs text-blue-600 mt-1 font-mono truncate">
-                  TX: {txHash}
-                </p>
-              )}
+              <p className="text-xs text-blue-600 mt-1">
+                Isso pode levar alguns segundos...
+              </p>
             </div>
           </div>
         </div>
@@ -224,48 +285,46 @@ const MCWPaymentFlow = ({ onNFTMinted, onWalletAddressChange }) => {
       )}
 
       {/* Status de Erro */}
-      {paymentStatus === 'error' && (
+      {paymentStatus === 'error' && errorMessage && (
         <div className="mb-6 p-4 bg-red-50 rounded-xl border border-red-200">
-          <div className="flex items-center space-x-3">
-            <XCircle className="w-6 h-6 text-red-600" />
-            <p className="font-semibold text-red-900">Erro no processo. Tente novamente.</p>
+          <div className="flex items-start space-x-3">
+            <XCircle className="w-6 h-6 text-red-600 mt-0.5" />
+            <div className="flex-1">
+              <p className="font-semibold text-red-900">Erro ao processar</p>
+              <p className="text-sm text-red-700 mt-1">{errorMessage}</p>
+            </div>
           </div>
         </div>
       )}
 
-      {/* Botão de Pagamento */}
+      {/* Botão de Reivindicar */}
       <Button
-        onClick={handlePayAndMint}
-        disabled={!isConnected || isProcessing || !hasEnoughMCW || paymentStatus === 'success'}
+        onClick={handleClaimNFT}
+        disabled={!walletAddress || !txHash || isProcessing || paymentStatus === 'success'}
         className="w-full h-14 text-lg font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
         style={{
-          background: isConnected && hasEnoughMCW && !isProcessing
+          background: walletAddress && txHash && !isProcessing && paymentStatus !== 'success'
             ? 'linear-gradient(135deg, #D6B74A 0%, #FF0101 100%)'
             : '#9CA3AF',
           color: 'white'
         }}
       >
-        {!isConnected ? (
-          '🔐 Conecte sua carteira'
-        ) : isProcessing ? (
+        {isProcessing ? (
           <>
             <Loader2 className="w-5 h-5 animate-spin mr-2" />
             Processando...
           </>
         ) : paymentStatus === 'success' ? (
           <>✅ NFT Criado!</>
-        ) : !hasEnoughMCW ? (
-          '⚠️ Saldo MCW Insuficiente'
         ) : (
-          <>💎 Pagar 5.000 MCW e Receber NFT</>
+          <>💎 Reivindicar Meu NFT</>
         )}
       </Button>
 
-      {/* Informações */}
+      {/* Informações Adicionais */}
       <div className="mt-4 p-3 bg-white/60 rounded-lg">
         <p className="text-xs text-gray-600 text-center">
-          <strong>Como funciona:</strong> Ao clicar, você enviará 5.000 MCW. Após confirmação,
-          um NFT aleatório será criado e enviado para sua carteira automaticamente.
+          <strong>Network:</strong> World Chain Mainnet • <strong>Preço:</strong> 5.000 MCW
         </p>
       </div>
     </div>
