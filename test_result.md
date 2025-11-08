@@ -288,3 +288,61 @@ agent_communication:
       3. Testar visualização de NFTs
       
       Usuário deve fornecer feedback após testar no browser.
+      
+  - agent: "main"
+    message: |
+      ✅ CORREÇÕES FRONTEND - Simplificação Implementada
+      
+      MUDANÇAS REALIZADAS:
+      
+      1. REMOVIDO:
+         - ❌ Botões de conectar carteira (WalletConnect)
+         - ❌ Seletor de rede (NetworkSwitcher)
+         - ❌ Seção "Recursos & Faucets"
+         - ❌ Dependência de MetaMask/Web3 no frontend
+         - ❌ Componente GachaponMachine antigo
+      
+      2. NOVO FLUXO (MCWPaymentFlow):
+         - ✅ Instruções claras de como comprar MCW
+         - ✅ Link direto para Uniswap
+         - ✅ Endereço de pagamento com botão copiar
+         - ✅ Campo para endereço da carteira
+         - ✅ Campo para TX Hash da transação
+         - ✅ Botão "Reivindicar Meu NFT"
+         - ✅ Validação de endereços (regex)
+         - ✅ Validação de TX hash (regex)
+         - ✅ Verificação on-chain via backend
+      
+      3. FLUXO DO USUÁRIO:
+         1. Usuário vê instruções
+         2. Compra MCW via World App ou Uniswap
+         3. Envia 5.000 MCW para endereço mostrado
+         4. Copia TX Hash da transação
+         5. Cola endereço + TX Hash no formulário
+         6. Clica "Reivindicar Meu NFT"
+         7. Sistema verifica pagamento on-chain
+         8. NFT criado e enviado
+      
+      4. MyNFTCollection ATUALIZADO:
+         - ✅ Não depende mais de isConnected
+         - ✅ Usa axios direto para API
+         - ✅ Verifica endereço válido antes de carregar
+      
+      5. App.js SIMPLIFICADO:
+         - ✅ Header limpo (apenas logo + título)
+         - ✅ Sem botões de carteira
+         - ✅ Foco no fluxo de pagamento
+         - ✅ Footer atualizado
+      
+      BENEFÍCIOS:
+      - ✅ Funciona em qualquer dispositivo/navegador
+      - ✅ Compatível com World App e carteira UNO
+      - ✅ Não requer instalação de extensões
+      - ✅ Experiência mobile otimizada
+      - ✅ Mais simples e direto
+      
+      DOCUMENTAÇÃO:
+      - ✅ CHANGES_LOG.md criado com todas as mudanças
+      
+      STATUS: 🟢 Frontend Simplificado - Compilado e Rodando
+      Pronto para teste no browser!
