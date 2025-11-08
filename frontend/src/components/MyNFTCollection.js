@@ -3,26 +3,25 @@ import { useWeb3Contracts } from '@/hooks/useWeb3Contracts';
 import { Loader2, Package, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-const MyNFTCollection = ({ walletAddress, isConnected, refreshTrigger }) => {
-  const { getWalletNFTs } = useWeb3Contracts();
+const MyNFTCollection = ({ walletAddress, refreshTrigger }) => {
   const [nfts, setNfts] = useState(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (isConnected && walletAddress) {
+    if (walletAddress && walletAddress.match(/^0x[a-fA-F0-9]{40}$/)) {
       loadNFTs();
     } else {
       setNfts(null);
     }
-  }, [isConnected, walletAddress, refreshTrigger]);
+  }, [walletAddress, refreshTrigger]);
 
   const loadNFTs = async () => {
     if (!walletAddress) return;
     
     setLoading(true);
     try {
-      const data = await getWalletNFTs(walletAddress);
-      setNfts(data);
+      const response = await axios.get(`${BACKEND_URL}/api/nft/wallet/${walletAddress}`);
+      setNfts(response.data);
     } catch (err) {
       console.error('Error loading NFTs:', err);
     } finally {
@@ -30,13 +29,13 @@ const MyNFTCollection = ({ walletAddress, isConnected, refreshTrigger }) => {
     }
   };
 
-  if (!isConnected) {
+  if (!walletAddress) {
     return (
       <section className="bg-white/50 backdrop-blur-sm rounded-3xl p-8 border border-[#28B2C0]/30 shadow-xl">
         <div className="text-center py-8">
           <Package className="w-16 h-16 mx-auto text-gray-300 mb-4" />
           <h3 className="text-xl font-bold text-gray-600 mb-2">Minha Coleção de NFTs</h3>
-          <p className="text-gray-500">Conecte sua carteira para ver seus NFTs</p>
+          <p className="text-gray-500">Informe seu endereço de carteira acima para ver seus NFTs</p>
         </div>
       </section>
     );
