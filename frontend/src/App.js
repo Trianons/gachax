@@ -13,14 +13,11 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 const Home = () => {
-  const [walletAddress, setWalletAddress] = useState(null);
-  const [isConnected, setIsConnected] = useState(false);
   const [availableNFTs, setAvailableNFTs] = useState([]);
   const [rarityTiers, setRarityTiers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedToken, setSelectedToken] = useState("WLD");
-  const [chainId, setChainId] = useState(null);
   const [nftRefreshTrigger, setNftRefreshTrigger] = useState(0);
+  const [userWalletAddress, setUserWalletAddress] = useState("");
 
   useEffect(() => {
     fetchData();
