@@ -116,6 +116,11 @@ const Home = () => {
     }
   };
 
+  const handleNFTMinted = (mintResult) => {
+    // Atualizar trigger para recarregar NFTs
+    setNftRefreshTrigger(prev => prev + 1);
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
