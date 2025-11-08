@@ -10,6 +10,8 @@ from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
 import random
+from web3_service import web3_service
+from blockchain_config import MCW_PAYMENT_AMOUNT, PAYMENT_RECIPIENT_WALLET
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
