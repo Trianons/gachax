@@ -1,18 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { useWeb3Contracts } from '@/hooks/useWeb3Contracts';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
-import { Loader2, CheckCircle2, XCircle, Coins, Sparkles } from 'lucide-react';
+import { Loader2, CheckCircle2, XCircle, Sparkles, ExternalLink, Copy } from 'lucide-react';
+import axios from 'axios';
 
-const MCWPaymentFlow = ({ isConnected, walletAddress, onNFTMinted }) => {
-  const {
-    config,
-    loading: configLoading,
-    getMCWBalance,
-    sendMCWPayment,
-    verifyPayment,
-    mintNFT
-  } = useWeb3Contracts();
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+const MCWPaymentFlow = ({ onNFTMinted, onWalletAddressChange }) => {
 
   const [mcwBalance, setMcwBalance] = useState(null);
   const [paymentStatus, setPaymentStatus] = useState('idle'); // idle, sending, verifying, minting, success, error
