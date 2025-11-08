@@ -274,7 +274,7 @@ async def get_tokens():
         TokenInfo(
             symbol="MCW",
             name="MCW Token",
-            address="0x326C977E6efc84E512bB9C30f76E30c160eD06FB",
+            address="0x9ef6d524c88f0b7e147cad0c7e6e3cb2b760e2cf",
             decimals=18
         )
     ]
