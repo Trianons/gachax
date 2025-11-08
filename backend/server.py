@@ -79,6 +79,31 @@ class TokenInfo(BaseModel):
     address: str
     decimals: int
 
+class PaymentVerificationRequest(BaseModel):
+    tx_hash: str
+    wallet_address: str
+
+class PaymentVerificationResponse(BaseModel):
+    valid: bool
+    error: Optional[str] = None
+    amount: Optional[float] = None
+    from_address: Optional[str] = None
+    to_address: Optional[str] = None
+    block_number: Optional[int] = None
+
+class NFTMintRequest(BaseModel):
+    wallet_address: str
+    payment_tx_hash: str
+
+class NFTMintResponse(BaseModel):
+    success: bool
+    mode: str  # "MOCK" or "PRODUCTION"
+    token_id: Optional[int] = None
+    nft_item: NFTItem
+    recipient: str
+    tx_hash: str
+    message: Optional[str] = None
+
 # Rarity system configuration
 RARITY_TIERS = [
     {"tier": 1, "name": "Básico", "probability": 0.50, "color": "#4A4949", "description": "NFTs comuns com características básicas"},
