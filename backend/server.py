@@ -297,6 +297,194 @@ async def get_user_history(wallet_address: str):
     ).sort("timestamp", -1).to_list(100)
     return history
 
+@api_router.get("/blockchain/status")
+async def get_blockchain_status():
+    """Retorna status da conexão blockchain e configurações"""
+    return web3_service.get_service_status()
+
+@api_router.get("/blockchain/balance/{wallet_address}")
+async def get_mcw_balance(wallet_address: str):
+    """Retorna saldo de MCW de uma carteira"""
+    try:
+        balance = web3_service.get_mcw_balance(wallet_address)
+        return {
+            "wallet_address": wallet_address,
+            "mcw_balance": balance,
+            "required_amount": MCW_PAYMENT_AMOUNT
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/payment/verify", response_model=PaymentVerificationResponse)
+async def verify_payment(request: PaymentVerificationRequest):
+    """Verifica se um pagamento MCW foi realizado com sucesso
+    
+    Esta função verifica:
+    1. Se a transação existe na blockchain
+    2. Se foi bem-sucedida
+    3. Se transferiu MCW para a carteira correta
+    4. Se o valor é suficiente (5.000 MCW)
+    """
+    try:
+        result = web3_service.verify_mcw_payment(
+            tx_hash=request.tx_hash,
+            from_address=request.wallet_address,
+            expected_amount=MCW_PAYMENT_AMOUNT
+        )
+        
+        return PaymentVerificationResponse(
+            valid=result.get("valid", False),
+            error=result.get("error"),
+            amount=result.get("amount"),
+            from_address=result.get("from"),
+            to_address=result.get("to"),
+            block_number=result.get("block_number")
+        )
+    except Exception as e:
+        logger.error(f"Error verifying payment: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/nft/mint", response_model=NFTMintResponse)
+async def mint_nft(request: NFTMintRequest):
+    """Cria e envia NFT após pagamento verificado
+    
+    🔴 MOCK MODE: Se contrato NFT não estiver configurado, retorna dados simulados
+    🟢 PRODUCTION: Realmente minta e envia NFT na blockchain
+    
+    Fluxo:
+    1. Verifica pagamento MCW
+    2. Seleciona NFT aleatório baseado em raridade
+    3. Minta NFT na blockchain
+    4. Envia para carteira do pagador
+    5. Registra no banco de dados
+    """
+    try:
+        # 1. Verificar pagamento primeiro
+        payment_result = web3_service.verify_mcw_payment(
+            tx_hash=request.payment_tx_hash,
+            from_address=request.wallet_address,
+            expected_amount=MCW_PAYMENT_AMOUNT
+        )
+        
+        if not payment_result.get("valid", False):
+            raise HTTPException(
+                status_code=400,
+                detail=f"Pagamento inválido: {payment_result.get('error', 'Unknown error')}"
+            )
+        
+        # Verificar se já foi processado
+        existing = await db.nft_mints.find_one({
+            "payment_tx_hash": request.payment_tx_hash
+        })
+        
+        if existing:
+            raise HTTPException(
+                status_code=400,
+                detail="Este pagamento já foi processado"
+            )
+        
+        # 2. Gerar NFT aleatório (usando mesma lógica do gacha)
+        random_seed = random.randint(1, 1000000)
+        rarity_tier = calculate_rarity_from_random(random_seed)
+        
+        available_nfts = [nft for nft in NFT_COLLECTION if nft["rarity_tier"] == rarity_tier]
+        if not available_nfts:
+            available_nfts = [NFT_COLLECTION[0]]
+        
+        selected_nft = random.choice(available_nfts)
+        rarity_info = next((tier for tier in RARITY_TIERS if tier["tier"] == rarity_tier), RARITY_TIERS[0])
+        
+        nft_item = NFTItem(
+            **selected_nft,
+            rarity_name=rarity_info["name"],
+            probability=rarity_info["probability"]
+        )
+        
+        # 3. Mintar NFT na blockchain
+        mint_result = web3_service.mint_and_send_nft(
+            recipient_address=request.wallet_address,
+            nft_metadata={
+                "name": nft_item.name,
+                "description": nft_item.description,
+                "image": nft_item.image_url,
+                "attributes": [
+                    {"trait_type": "Rarity", "value": nft_item.rarity_name},
+                    {"trait_type": "Rarity Tier", "value": nft_item.rarity_tier},
+                    {"trait_type": "Blockchain", "value": "World Chain"}
+                ]
+            }
+        )
+        
+        # 4. Salvar no banco de dados
+        mint_record = {
+            "id": str(uuid.uuid4()),
+            "wallet_address": request.wallet_address,
+            "payment_tx_hash": request.payment_tx_hash,
+            "nft_mint_tx_hash": mint_result["tx_hash"],
+            "token_id": mint_result.get("token_id"),
+            "nft_item": nft_item.model_dump(),
+            "mode": mint_result["mode"],
+            "random_seed": random_seed,
+            "payment_amount": payment_result.get("amount"),
+            "timestamp": datetime.now(timezone.utc).isoformat()
+        }
+        
+        await db.nft_mints.insert_one(mint_record)
+        
+        return NFTMintResponse(
+            success=mint_result["success"],
+            mode=mint_result["mode"],
+            token_id=mint_result.get("token_id"),
+            nft_item=nft_item,
+            recipient=request.wallet_address,
+            tx_hash=mint_result["tx_hash"],
+            message=mint_result.get("message")
+        )
+    
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error minting NFT: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/nft/wallet/{wallet_address}")
+async def get_wallet_nfts(wallet_address: str):
+    """Retorna NFTs da carteira (tanto on-chain quanto registrados no DB)
+    
+    🔴 MOCK MODE: Retorna apenas NFTs do banco de dados
+    🟢 PRODUCTION: Consulta blockchain + banco de dados
+    """
+    try:
+        # Buscar NFTs mintados pelo sistema (do banco de dados)
+        db_nfts = await db.nft_mints.find(
+            {"wallet_address": wallet_address},
+            {"_id": 0}
+        ).sort("timestamp", -1).to_list(100)
+        
+        # Tentar buscar NFTs on-chain
+        blockchain_nfts = web3_service.get_nfts_by_wallet(wallet_address)
+        
+        return {
+            "wallet_address": wallet_address,
+            "database_nfts": db_nfts,
+            "blockchain_nfts": blockchain_nfts,
+            "total_count": len(db_nfts) + len(blockchain_nfts)
+        }
+    except Exception as e:
+        logger.error(f"Error getting wallet NFTs: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/payment/config")
+async def get_payment_config():
+    """Retorna configurações de pagamento"""
+    return {
+        "mcw_token_address": "0x9ef6d524c88f0b7e147cad0c7e6e3cb2b760e2cf",
+        "payment_recipient": PAYMENT_RECIPIENT_WALLET,
+        "required_amount": MCW_PAYMENT_AMOUNT,
+        "chain_id": 480,
+        "chain_name": "World Chain Mainnet"
+    }
+
 # Include the router in the main app
 app.include_router(api_router)
 
