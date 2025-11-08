@@ -6,6 +6,8 @@ import GachaponMachine from "@/components/GachaponMachine";
 import NFTGallery from "@/components/NFTGallery";
 import WalletConnect from "@/components/WalletConnect";
 import NetworkSwitcher from "@/components/NetworkSwitcher";
+import MCWPaymentFlow from "@/components/MCWPaymentFlow";
+import MyNFTCollection from "@/components/MyNFTCollection";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 
