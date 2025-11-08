@@ -71,21 +71,8 @@ const Home = () => {
               </div>
               <div>
                 <h1 className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-[#28B2C0] via-[#01A891] to-[#D6B74A] bg-clip-text text-transparent" style={{fontFamily: 'Space Grotesk, sans-serif'}}>GachaX</h1>
-                <p className="text-xs font-medium" style={{color: '#4A4949'}}>Colecionável e Utilitário</p>
+                <p className="text-xs font-medium" style={{color: '#4A4949'}}>Colecionável e Utilitário na World Chain</p>
               </div>
-            </div>
-            
-            <div className="flex items-center space-x-3">
-              <NetworkSwitcher 
-                chainId={chainId}
-                onSwitch={handleNetworkSwitch}
-              />
-              <WalletConnect
-                isConnected={isConnected}
-                walletAddress={walletAddress}
-                onConnect={handleWalletConnect}
-                onDisconnect={handleDisconnect}
-              />
             </div>
           </div>
         </div>
@@ -95,24 +82,14 @@ const Home = () => {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
         {/* MCW Payment Flow Section */}
         <MCWPaymentFlow
-          isConnected={isConnected}
-          walletAddress={walletAddress}
           onNFTMinted={handleNFTMinted}
+          onWalletAddressChange={setUserWalletAddress}
         />
 
         {/* My NFT Collection Section */}
         <MyNFTCollection
-          walletAddress={walletAddress}
-          isConnected={isConnected}
+          walletAddress={userWalletAddress}
           refreshTrigger={nftRefreshTrigger}
-        />
-
-        {/* Gachapon Machine Section (Old Mock Version) */}
-        <GachaponMachine
-          isConnected={isConnected}
-          selectedToken={selectedToken}
-          onTokenChange={setSelectedToken}
-          onPull={handleGachaPull}
         />
 
         {/* NFT Gallery Section */}
@@ -120,56 +97,6 @@ const Home = () => {
           nfts={availableNFTs}
           rarityTiers={rarityTiers}
         />
-
-        {/* Faucets & Resources */}
-        <section className="bg-white/50 backdrop-blur-sm rounded-3xl p-8 border border-[#28B2C0]/30 shadow-xl">
-          <h3 className="text-2xl font-bold mb-6" style={{fontFamily: 'Space Grotesk, sans-serif', color: '#4A4949'}}>Recursos & Faucets</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <a
-              href="https://faucets.chain.link/worldchain-testnet"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center space-x-3 p-4 bg-gradient-to-r from-[#28B2C0] to-[#01A891] rounded-xl text-white hover:shadow-lg transition-all duration-300 hover:scale-105"
-              data-testid="chainlink-faucet-link"
-            >
-              <span className="text-2xl">💧</span>
-              <div>
-                <p className="font-bold">Chainlink Faucet</p>
-                <p className="text-xs opacity-90">Obtenha tokens de teste</p>
-              </div>
-            </a>
-            
-            <a
-              href="https://www.alchemy.com/faucets/world-chain-sepolia"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center space-x-3 p-4 rounded-xl text-white hover:shadow-lg transition-all duration-300 hover:scale-105"
-              style={{background: 'linear-gradient(to right, #D6B74A, #28B2C0)'}}
-              data-testid="alchemy-faucet-link"
-            >
-              <span className="text-2xl">⚡</span>
-              <div>
-                <p className="font-bold">Alchemy Faucet</p>
-                <p className="text-xs opacity-90">World Chain Sepolia</p>
-              </div>
-            </a>
-            
-            <a
-              href="https://bridge.worldchain.org"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center space-x-3 p-4 rounded-xl text-white hover:shadow-lg transition-all duration-300 hover:scale-105"
-              style={{background: '#FF0101'}}
-              data-testid="bridge-link"
-            >
-              <span className="text-2xl">🌉</span>
-              <div>
-                <p className="font-bold">Bridge</p>
-                <p className="text-xs opacity-90">Transfira tokens</p>
-              </div>
-            </a>
-          </div>
-        </section>
       </main>
 
       {/* Footer */}
@@ -184,7 +111,7 @@ const Home = () => {
             <p className="text-lg font-bold bg-gradient-to-r from-[#28B2C0] via-[#01A891] to-[#D6B74A] bg-clip-text text-transparent">GachaX</p>
           </div>
           <p className="text-sm">Powered by World Chain & Chainlink VRF</p>
-          <p className="text-xs mt-2 opacity-75">Mock Mode - Ready for Production Integration</p>
+          <p className="text-xs mt-2 opacity-75">Pague com MCW via World App ou Uniswap</p>
         </div>
       </footer>
     </div>
